@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nosso primeiro Natal de infinitos, juntos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <script type="text/javascript" src="https://me.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=tCteBdvSrhyFIRdFKhG5aTdxQwR3NSwe6K1-ic_EWLC6Oj1EqXLwHQJntRDwAqeWbZmmvRz04FJEUYN7F7uZPo12WG5GC3J_5vLFEpi4k3NtTHwDltNOB5O2LFpNWRTOl1ubhFYJnxPjNaynTIAClrix5ImJjLoPFdPPzGhVNcdbH4MeH2LHJB4gkgEw4C_uhqls58snuSl5xgFH8gmk29pgNIndf3W_L0cOpSQNlLzlMDDf1xR1_9I8zOpsDO_XXkHlCQ52ZifXWrPqOWnl-88mNS9hsHGqW3vxiOB7pLZetgWtUu7qCRqiaxMJaW48BUTKyKLknVkBaCjJ3jv4L1gs2ZH4jMF4IDSA0fl1Nuk" charset="UTF-8"></script><style>
+    :root {
+      --bg-deep: #0b241d;
+      --bg-mid: #103229;
+      --burgundy: #6e1423;
+      --burgundy-light: #931f33;
+      --gold: #e6c27a;
+      --gold-bright: #f7dfa3;
+      --snow: #faf7f2;
+      --text-muted: #d6d0c4;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      background-color: var(--bg-deep);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background-color: var(--bg-deep);
+      background-image: radial-gradient(circle at top, #184438 0%, var(--bg-deep) 55%, #071712 100%);
+      color: var(--snow);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      line-height: 1.65;
+      position: relative;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    /* Neve em Canvas */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Pisca-pisca dourado com suporte a notch/Dynamic Island */
+    .lights-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(28px + var(--safe-top));
+      padding-top: var(--safe-top);
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      z-index: 20;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(7, 23, 18, 0.85), transparent);
+    }
+    .bulb {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 55% 55%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 12px var(--gold), 0 0 24px rgba(230, 194, 122, 0.7);
+      -webkit-animation: twinkle 2.4s infinite ease-in-out;
+      animation: twinkle 2.4s infinite ease-in-out;
+      margin-top: 4px;
+    }
+    .bulb:nth-child(even) { background: #ffcf8b; -webkit-animation-delay: 1.2s; animation-delay: 1.2s; margin-top: 8px; }
+    .bulb:nth-child(3n) { background: #ffe9be; -webkit-animation-delay: 0.6s; animation-delay: 0.6s; }
+    @-webkit-keyframes twinkle {
+      0%, 100% { opacity: 0.45; -webkit-transform: scale(0.92); transform: scale(0.92); }
+      50% { opacity: 1; -webkit-transform: scale(1.12); transform: scale(1.12); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Botão controle de neve com área de toque iOS >= 44px e safe-area */
+    .snow-toggle {
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      right: calc(16px + var(--safe-right));
+      z-index: 30;
+      min-height: 44px;
+      background: rgba(11, 36, 29, 0.92);
+      border: 1px solid rgba(230, 194, 122, 0.6);
+      color: var(--gold-bright);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      touch-action: manipulation;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .snow-toggle:active { background: var(--gold); color: var(--bg-deep); }
+
+    /* Hero adaptado para iPhone e Google Sites iframe */
+    header {
+      position: relative;
+      z-index: 5;
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: calc(74px + var(--safe-top)) 20px 48px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border: 1px solid rgba(230, 194, 122, 0.45);
+      border-radius: 999px;
+      color: var(--gold-bright);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      background: rgba(110, 20, 35, 0.4);
+    }
+    h1 {
+      font-family: 'Great Vibes', Georgia, cursive;
+      font-size: clamp(2.5rem, 9vw, 5.2rem);
+      color: var(--gold-bright);
+      font-weight: 400;
+      line-height: 1.16;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+      max-width: 900px;
+    }
+    .subtitle {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3.8vw, 1.35rem);
+      color: var(--text-muted);
+      max-width: 640px;
+      margin-bottom: 30px;
+    }
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 14px 30px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), #c89d4c);
+      color: #161616;
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(230, 194, 122, 0.28);
+      cursor: pointer;
+      border: none;
+      font-size: 1rem;
+      touch-action: manipulation;
+      transition: transform 0.2s ease;
+    }
+    .hero-btn:active { transform: scale(0.97); }
+
+    section {
+      position: relative;
+      z-index: 5;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 52px 18px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.7rem, 5.5vw, 2.5rem);
+      color: var(--gold-bright);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .section-desc {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 32px;
+      font-size: 0.95rem;
+    }
+
+    /* Carta interativa */
+    .letter-wrapper { display: flex; flex-direction: column; align-items: center; }
+    .envelope {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      background: linear-gradient(160deg, var(--burgundy) 0%, #4b0d17 100%);
+      border: 1px solid rgba(230, 194, 122, 0.45);
+      border-radius: 18px;
+      padding: 32px 18px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .wax-seal {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5dca0, #b88a35);
+      color: #4b0d17;
+      border: 3px solid #f9e6b8;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+      margin: 12px auto;
+      touch-action: manipulation;
+      transition: transform 0.2s ease;
+    }
+    .wax-seal:active { transform: scale(0.95); }
+    .letter-content {
+      display: none;
+      opacity: 0;
+      text-align: left;
+    }
+    .envelope.open .letter-content {
+      display: block;
+      opacity: 1;
+      margin-top: 8px;
+      -webkit-animation: fadeInLetter 0.55s ease forwards;
+      animation: fadeInLetter 0.55s ease forwards;
+    }
+    @-webkit-keyframes fadeInLetter {
+      from { opacity: 0; -webkit-transform: translateY(10px); transform: translateY(10px); }
+      to { opacity: 1; -webkit-transform: translateY(0); transform: translateY(0); }
+    }
+    @keyframes fadeInLetter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .envelope.open .seal-area { display: none; }
+    .letter-paper {
+      background: #fdf9f1;
+      color: #2c241d;
+      padding: 26px 20px;
+      border-radius: 12px;
+      box-shadow: inset 0 0 0 1px rgba(184, 138, 53, 0.35);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1rem;
+      line-height: 1.8;
+    }
+    .letter-paper p { margin-bottom: 15px; }
+    .letter-sign {
+      margin-top: 22px;
+      text-align: right;
+      font-family: 'Great Vibes', Georgia, cursive;
+      font-size: 1.95rem;
+      color: var(--burgundy);
+      line-height: 1.25;
+    }
+
+    /* Galeria Polaroid responsiva para iPhone */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+    .polaroid {
+      background: #fdfaf3;
+      color: #2c241d;
+      padding: 10px 10px 16px;
+      border-radius: 6px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+      -webkit-transform: rotate(var(--tilt, 0deg));
+      transform: rotate(var(--tilt, 0deg));
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    @media (hover: hover) {
+      .polaroid:hover {
+        -webkit-transform: rotate(0deg) translateY(-6px) scale(1.03);
+        transform: rotate(0deg) translateY(-6px) scale(1.03);
+        box-shadow: 0 22px 42px rgba(0, 0, 0, 0.55);
+        z-index: 4;
+      }
+    }
+    .polaroid:active {
+      -webkit-transform: rotate(0deg) scale(0.98);
+      transform: rotate(0deg) scale(0.98);
+    }
+    .polaroid img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      object-position: center 20%;
+      border-radius: 3px;
+      display: block;
+      background: #e9e2d4;
+    }
+    .polaroid-caption {
+      font-family: 'Great Vibes', Georgia, cursive;
+      font-size: 1.32rem;
+      text-align: center;
+      margin-top: 10px;
+      color: #3d2c20;
+      line-height: 1.2;
+    }
+
+    /* Presentes interativos */
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .gift-card {
+      background: linear-gradient(145deg, rgba(16, 50, 41, 0.94), rgba(11, 36, 29, 0.98));
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.2s ease, border-color 0.25s ease;
+    }
+    .gift-card:active { transform: scale(0.98); }
+    .gift-card.opened {
+      background: linear-gradient(145deg, var(--burgundy), #490d16);
+      border-color: var(--gold-bright);
+    }
+    .gift-icon { font-size: 2rem; margin-bottom: 8px; }
+    .gift-title { font-family: 'Playfair Display', Georgia, serif; color: var(--gold-bright); font-size: 1.1rem; }
+    .gift-msg { display: none; margin-top: 10px; font-size: 0.94rem; color: var(--snow); line-height: 1.55; }
+    .gift-card.opened .gift-msg { display: block; }
+    .gift-card.opened .gift-hint { display: none; }
+    .gift-hint { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; }
+
+    /* Botão de celebração */
+    .celebration-box {
+      text-align: center;
+      background: linear-gradient(160deg, rgba(110, 20, 35, 0.58), rgba(16, 50, 41, 0.75));
+      border: 1px solid rgba(230, 194, 122, 0.35);
+      border-radius: 22px;
+      padding: 38px 18px;
+      box-shadow: var(--shadow);
+    }
+    .hug-btn {
+      margin-top: 20px;
+      min-height: 48px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-bright), #c89d4c);
+      color: #1c1813;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(230, 194, 122, 0.3);
+      touch-action: manipulation;
+      transition: transform 0.2s ease;
+    }
+    .hug-btn:active { transform: scale(0.96); }
+    #hugFeedback {
+      margin-top: 16px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      color: var(--gold-bright);
+      min-height: 28px;
+      font-size: 1.05rem;
+    }
+
+    /* Lightbox com suporte a swipe no iPhone */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 14, 11, 0.96);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+      touch-action: pan-y;
+    }
+    .lightbox.active { display: flex; }
+    .lightbox img {
+      max-width: 92vw;
+      max-height: 62vh;
+      max-height: 62dvh;
+      object-fit: contain;
+      border-radius: 10px;
+      border: 2px solid rgba(230, 194, 122, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .lightbox-caption {
+      font-family: 'Great Vibes', Georgia, cursive;
+      font-size: 1.75rem;
+      color: var(--gold-bright);
+      margin-top: 12px;
+      text-align: center;
+      padding: 0 12px;
+    }
+    .lightbox-counter { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+    .lightbox-controls {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+    .lightbox-controls button {
+      min-height: 44px;
+      min-width: 112px;
+      background: rgba(230, 194, 122, 0.18);
+      border: 1px solid rgba(230, 194, 122, 0.55);
+      color: var(--gold-bright);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .lightbox-controls button:active { background: var(--gold); color: var(--bg-deep); }
+    .lightbox-close {
+      position: absolute;
+      top: calc(10px + var(--safe-top));
+      right: calc(14px + var(--safe-right));
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      color: var(--gold-bright);
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Corações voadores */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      font-size: 24px;
+      -webkit-animation: floatUp 2.6s ease-out forwards;
+      animation: floatUp 2.6s ease-out forwards;
+    }
+    @-webkit-keyframes floatUp {
+      0% { -webkit-transform: translateY(0) scale(0.8); transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { -webkit-transform: translateY(-220px) scale(1.45) rotate(18deg); transform: translateY(-220px) scale(1.45) rotate(18deg); opacity: 0; }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-220px) scale(1.45) rotate(18deg); opacity: 0; }
+    }
+
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 32px 18px calc(76px + var(--safe-bottom));
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(230, 194, 122, 0.16);
+    }
+    footer strong { color: var(--gold-bright); font-weight: 500; }
+
+    @media (max-width: 600px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .polaroid {
+        padding: 8px 8px 13px;
+      }
+      .polaroid-caption {
+        font-size: 1.12rem;
+        margin-top: 8px;
+      }
+      .gifts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="lights-bar" aria-hidden="true">
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  </div>
+
+  <button class="snow-toggle" id="snowToggle" type="button">❄️ Pausar neve</button>
+
+  <header>
+    <span class="badge">✨ Natal 2026 ✨</span>
+    <h1>Nosso primeiro Natal de infinitos, juntos</h1>
+    <p class="subtitle">Entre luzes douradas, sorrisos verdadeiros e todo o amor que construímos, este é só o primeiro capítulo da nossa história de Natal.</p>
+    <button type="button" class="hero-btn" onclick="scrollToSection('carta')">💌 Abrir minha carta</button>
+  </header>
+
+  <section id="carta">
+    <h2 class="section-title">Uma Carta Para Você</h2>
+    <p class="section-desc">Toque no selo dourado para abrir a mensagem que preparei com todo o meu carinho.</p>
+    <div class="letter-wrapper">
+      <div class="envelope" id="envelope">
+        <div class="seal-area">
+          <p style="font-family: 'Playfair Display', Georgia, serif; font-style: italic; color: var(--gold-bright); margin-bottom: 10px;">
+            Para a mulher mais especial do meu ano
+          </p>
+          <button class="wax-seal" id="openLetterBtn" type="button" aria-label="Abrir carta">
+            <span>ABRIR</span>
+            <span>❤️</span>
+          </button>
+        </div>
+        <div class="letter-content">
+          <div class="letter-paper">
+            <p>Meu amor,</p>
+            <p>Dizem que o Natal é a época mais bonita do ano, mas a verdade é que nada brilha mais do que estar ao seu lado. Esse é o nosso primeiro Natal juntos — e, olhando para cada sorriso, cada passeio e cada abraço nosso, eu tenho a certeza mais linda do mundo: quero viver infinitos outros Natais com você.</p>
+            <p>Obrigado por transformar dias comuns em memórias inesquecíveis, por ser minha paz, minha risada mais sincera e o melhor presente que eu poderia receber. Que a gente continue sonhando alto, viajando, se apoiando e escolhendo um ao outro em todas as estações.</p>
+            <p>Feliz Natal, meu amor. Que 2027 seja ainda mais incrível para nós dois.</p>
+            <div class="letter-sign">Com todo o meu amor,<br />Seu Namorado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="galeria">
+    <h2 class="section-title">Nossas Memórias</h2>
+    <p class="section-desc">Toque em qualquer foto para abrir em tela cheia.</p>
+    <div class="gallery-grid" id="galleryGrid">
+      <div class="polaroid" style="--tilt: -2.2deg;" role="button" tabindex="0" onclick="openLightboxByIndex(0)" onkeydown="handleCardKey(event, 0)">
+        <img src="https://drive.google.com/thumbnail?id=1uKDr_BVSIfqZ9pa5w6vpuFOUAfEa3vK-&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1uKDr_BVSIfqZ9pa5w6vpuFOUAfEa3vK-=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1uKDr_BVSIfqZ9pa5w6vpuFOUAfEa3vK-" onerror="handleImgError(this)" alt="Nosso momento no coração iluminado" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Nosso momento no coração iluminado</div>
+      </div>
+      <div class="polaroid" style="--tilt: 1.8deg;" role="button" tabindex="0" onclick="openLightboxByIndex(1)" onkeydown="handleCardKey(event, 1)">
+        <img src="https://drive.google.com/thumbnail?id=15dJprq6m6r8ubU97e3uvW1BuGEEqocSq&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/15dJprq6m6r8ubU97e3uvW1BuGEEqocSq=w1000" data-fb2="https://drive.google.com/uc?export=view&id=15dJprq6m6r8ubU97e3uvW1BuGEEqocSq" onerror="handleImgError(this)" alt="Nosso sorriso juntos" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Nosso sorriso juntos</div>
+      </div>
+      <div class="polaroid" style="--tilt: -1.6deg;" role="button" tabindex="0" onclick="openLightboxByIndex(2)" onkeydown="handleCardKey(event, 2)">
+        <img src="https://drive.google.com/thumbnail?id=1rDvyZc_Jz3fb-n4X96i3JgQCq9xkuTvY&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1rDvyZc_Jz3fb-n4X96i3JgQCq9xkuTvY=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1rDvyZc_Jz3fb-n4X96i3JgQCq9xkuTvY" onerror="handleImgError(this)" alt="Uma noite especial" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Uma noite especial</div>
+      </div>
+      <div class="polaroid" style="--tilt: 2.0deg;" role="button" tabindex="0" onclick="openLightboxByIndex(3)" onkeydown="handleCardKey(event, 3)">
+        <img src="https://drive.google.com/thumbnail?id=1T0vR_f5gJpqBntrZ8YvCEn7X7tqyGr4v&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1T0vR_f5gJpqBntrZ8YvCEn7X7tqyGr4v=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1T0vR_f5gJpqBntrZ8YvCEn7X7tqyGr4v" onerror="handleImgError(this)" alt="No coração do Natal" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">No coração do Natal</div>
+      </div>
+      <div class="polaroid" style="--tilt: -1.8deg;" role="button" tabindex="0" onclick="openLightboxByIndex(4)" onkeydown="handleCardKey(event, 4)">
+        <img src="https://drive.google.com/thumbnail?id=1xfP38ia3HNVeWMTIv35DVLXyXiYWuEk7&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1xfP38ia3HNVeWMTIv35DVLXyXiYWuEk7=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1xfP38ia3HNVeWMTIv35DVLXyXiYWuEk7" onerror="handleImgError(this)" alt="Um abraço que virou lar" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Um abraço que virou lar</div>
+      </div>
+      <div class="polaroid" style="--tilt: 1.5deg;" role="button" tabindex="0" onclick="openLightboxByIndex(5)" onkeydown="handleCardKey(event, 5)">
+        <img src="https://drive.google.com/thumbnail?id=18lxFRJXBWvEViuH1cvUwRZOWntw8SJ30&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/18lxFRJXBWvEViuH1cvUwRZOWntw8SJ30=w1000" data-fb2="https://drive.google.com/uc?export=view&id=18lxFRJXBWvEViuH1cvUwRZOWntw8SJ30" onerror="handleImgError(this)" alt="Luzes, risadas e nós dois" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Luzes, risadas e nós dois</div>
+      </div>
+      <div class="polaroid" style="--tilt: -2.1deg;" role="button" tabindex="0" onclick="openLightboxByIndex(6)" onkeydown="handleCardKey(event, 6)">
+        <img src="https://drive.google.com/thumbnail?id=1ywBn0x71LfmFlFG_LhOIisuU3cI5pOk4&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1ywBn0x71LfmFlFG_LhOIisuU3cI5pOk4=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1ywBn0x71LfmFlFG_LhOIisuU3cI5pOk4" onerror="handleImgError(this)" alt="Cada detalhe ao seu lado" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Cada detalhe ao seu lado</div>
+      </div>
+      <div class="polaroid" style="--tilt: 1.9deg;" role="button" tabindex="0" onclick="openLightboxByIndex(7)" onkeydown="handleCardKey(event, 7)">
+        <img src="https://drive.google.com/thumbnail?id=1tJzBywy_ixAm9VyWB_iZ1vutahkKAKE6&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1tJzBywy_ixAm9VyWB_iZ1vutahkKAKE6=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1tJzBywy_ixAm9VyWB_iZ1vutahkKAKE6" onerror="handleImgError(this)" alt="Minha paz favorita" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Minha paz favorita</div>
+      </div>
+      <div class="polaroid" style="--tilt: -1.4deg;" role="button" tabindex="0" onclick="openLightboxByIndex(8)" onkeydown="handleCardKey(event, 8)">
+        <img src="https://drive.google.com/thumbnail?id=1OcUQzIZ8WwoFZrDgEqNS7ceKUVr105h0&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1OcUQzIZ8WwoFZrDgEqNS7ceKUVr105h0=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1OcUQzIZ8WwoFZrDgEqNS7ceKUVr105h0" onerror="handleImgError(this)" alt="Colecionando memórias" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">Colecionando memórias</div>
+      </div>
+      <div class="polaroid" style="--tilt: 2.2deg;" role="button" tabindex="0" onclick="openLightboxByIndex(9)" onkeydown="handleCardKey(event, 9)">
+        <img src="https://drive.google.com/thumbnail?id=1-coIacA7j4nzdcICXzkATw88NlIZZCIW&sz=w1000" data-fb1="https://lh3.googleusercontent.com/d/1-coIacA7j4nzdcICXzkATw88NlIZZCIW=w1000" data-fb2="https://drive.google.com/uc?export=view&id=1-coIacA7j4nzdcICXzkATw88NlIZZCIW" onerror="handleImgError(this)" alt="O primeiro de infinitos Natais" loading="eager" referrerpolicy="no-referrer" />
+        <div class="polaroid-caption">O primeiro de infinitos Natais</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="presentes">
+    <h2 class="section-title">Seis Presentes Para Você</h2>
+    <p class="section-desc">Toque em cada caixinha para revelar uma promessa especial para o nosso próximo ano.</p>
+    <div class="gifts-grid">
+      <div class="gift-card" role="button" tabindex="0" onclick="openGift(this)" onkeydown="handleCardClick(event, this)">
+        <div class="gift-icon">🎁</div>
+        <div class="gift-title">Presente #1</div>
+        <div class="gift-hint">Toque para abrir</div>
+        <div class="gift-msg">Um jantar especial em 2027, escolhido por você, sem pressa e cheio de risadas.</div>
+      </div>
+      <div class="gift-card" role="button" tabindex="0" onclick="openGift(this)" onkeydown="handleCardClick(event, this)">
+        <div class="gift-icon">✈️</div>
+        <div class="gift-title">Presente #2</div>
+        <div class="gift-hint">Toque para abrir</div>
+        <div class="gift-msg">Mais viagens juntos, novas estradas, boas músicas e fotos para a nossa galeria.</div>
+      </div>
+      <div class="gift-card" role="button" tabindex="0" onclick="openGift(this)" onkeydown="handleCardClick(event, this)">
+        <div class="gift-icon">🤍</div>
+        <div class="gift-title">Presente #3</div>
+        <div class="gift-hint">Toque para abrir</div>
+        <div class="gift-msg">Meu abraço garantido em todos os dias difíceis — e também nos dias leves.</div>
+      </div>
+      <div class="gift-card" role="button" tabindex="0" onclick="openGift(this)" onkeydown="handleCardClick(event, this)">
+        <div class="gift-icon">🍿</div>
+        <div class="gift-title">Presente #4</div>
+        <div class="gift-hint">Toque para abrir</div>
+        <div class="gift-msg">Vale-noite de filme e pipoca no sofá, com você escolhendo o que vamos assistir.</div>
+      </div>
+      <div class="gift-card" role="button" tabindex="0" onclick="openGift(this)" onkeydown="handleCardClick(event, this)">
+        <div class="gift-icon">☕</div>
+        <div class="gift-title">Presente #5</div>
+        <div class="gift-hint">Toque para abrir</div>
+        <div class="gift-msg">Um café passado na hora e calma para planejarmos juntos cada sonho de 2027.</div>
+      </div>
+      <div class="gift-card" role="button" tabindex="0" onclick="openGift(this)" onkeydown="handleCardClick(event, this)">
+        <div class="gift-icon">✨</div>
+        <div class="gift-title">Presente #6</div>
+        <div class="gift-hint">Toque para abrir</div>
+        <div class="gift-msg">A promessa de continuar escolhendo você em cada estação e em infinitos Natais.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="celebrar">
+    <div class="celebration-box">
+      <h2 class="section-title" style="margin-bottom: 8px;">Envie um Abraço de Natal</h2>
+      <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto;">
+        Toque no botão abaixo quantas vezes quiser para encher essa noite de carinho.
+      </p>
+      <button type="button" class="hug-btn" id="hugBtn">🤗 Quero um abraço apertado</button>
+      <div id="hugFeedback" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    Feito com amor para celebrar o nosso <strong>Natal 2026</strong> — o primeiro de infinitos.
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visualização da foto">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Fechar">&times;</button>
+    <img id="lightboxImg" src="" alt="" referrerpolicy="no-referrer" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-counter" id="lightboxCounter"></div>
+    <div class="lightbox-controls">
+      <button type="button" id="prevBtn">← Anterior</button>
+      <button type="button" id="nextBtn">Próxima →</button>
+    </div>
+  </div>
+
+  <script>
+    // Fallback em 3 etapas para Safari/iOS (evita bloqueio ITP de cookies de terceiros)
+    function handleImgError(img) {
+      var step = parseInt(img.dataset.step || '0', 10);
+      if (step === 0 && img.dataset.fb1) {
+        img.dataset.step = '1';
+        img.src = img.dataset.fb1;
+      } else if (step === 1 && img.dataset.fb2) {
+        img.dataset.step = '2';
+        img.src = img.dataset.fb2;
+      }
+    }
+
+    function scrollToSection(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      try {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        el.scrollIntoView(true);
+      }
+    }
+
+    // Carta interativa
+    var openLetterBtn = document.getElementById('openLetterBtn');
+    var envelope = document.getElementById('envelope');
+    if (openLetterBtn && envelope) {
+      openLetterBtn.addEventListener('click', function () {
+        envelope.classList.add('open');
+        spawnHearts(12);
+      });
+    }
+
+    // Presentes interativos
+    function openGift(card) {
+      if (!card.classList.contains('opened')) {
+        card.classList.add('opened');
+        var icon = card.querySelector('.gift-icon');
+        if (icon) icon.textContent = '💖';
+        spawnHearts(6);
+      }
+    }
+    function handleCardClick(e, card) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openGift(card);
+      }
+    }
+
+    // Galeria e Lightbox com gesto de deslizar (swipe) no iPhone
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.polaroid'));
+    var lightbox = document.getElementById('lightbox');
+    var lightboxImg = document.getElementById('lightboxImg');
+    var lightboxCaption = document.getElementById('lightboxCaption');
+    var lightboxCounter = document.getElementById('lightboxCounter');
+    var currentIndex = 0;
+
+    function updateLightbox() {
+      var card = cards[currentIndex];
+      if (!card) return;
+      var img = card.querySelector('img');
+      var cap = card.querySelector('.polaroid-caption');
+      lightboxImg.dataset.step = '0';
+      lightboxImg.dataset.fb1 = img ? (img.dataset.fb1 || '') : '';
+      lightboxImg.dataset.fb2 = img ? (img.dataset.fb2 || '') : '';
+      lightboxImg.src = img ? img.src : '';
+      lightboxImg.alt = img ? img.alt : '';
+      lightboxCaption.textContent = cap ? cap.textContent : '';
+      lightboxCounter.textContent = (currentIndex + 1) + ' / ' + cards.length;
+    }
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+      updateLightbox();
+    }
+    function showNext() {
+      currentIndex = (currentIndex + 1) % cards.length;
+      updateLightbox();
+    }
+    function openLightboxByIndex(index) {
+      currentIndex = index;
+      updateLightbox();
+      lightbox.classList.add('active');
+    }
+    function closeLightbox() { lightbox.classList.remove('active'); }
+    function handleCardKey(e, index) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightboxByIndex(index);
+      }
+    }
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('prevBtn').addEventListener('click', showPrev);
+    document.getElementById('nextBtn').addEventListener('click', showNext);
+    lightbox.addEventListener('click', function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    // Gesto de deslizar horizontal (swipe) no iOS
+    var touchStartX = 0;
+    var touchStartY = 0;
+    lightbox.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    lightbox.addEventListener('touchend', function (e) {
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      var dx = e.changedTouches[0].clientX - touchStartX;
+      var dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) showPrev();
+        else showNext();
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', function (e) {
+      if (!lightbox.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showPrev();
+      if (e.key === 'ArrowRight') showNext();
+    });
+
+    // Botão de abraço + corações
+    var hugMessages = [
+      'Abraço enviado! Feliz Natal, meu amor. ❤️',
+      'Mais um abraço bem apertado só para você! ✨',
+      'Quero repetir esse abraço em todos os Natais da nossa vida. 🎄',
+      'Você é o meu melhor presente de 2026. 🤍',
+      'Contando os segundos para te abraçar de verdade! 💫'
+    ];
+    var hugCount = 0;
+    document.getElementById('hugBtn').addEventListener('click', function () {
+      var feedback = document.getElementById('hugFeedback');
+      var msg = hugMessages[hugCount % hugMessages.length];
+      hugCount++;
+      feedback.textContent = msg + ' (Abraços enviados: ' + hugCount + ')';
+      spawnHearts(14);
+    });
+
+    function spawnHearts(count) {
+      var symbols = ['❤️', '✨', '💖', '🤍'];
+      for (var i = 0; i < count; i++) {
+        (function (delay) {
+          setTimeout(function () {
+            var el = document.createElement('span');
+            el.className = 'floating-heart';
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            el.style.left = (15 + Math.random() * 70) + 'vw';
+            el.style.bottom = (10 + Math.random() * 20) + 'vh';
+            document.body.appendChild(el);
+            setTimeout(function () { el.remove(); }, 2700);
+          }, delay);
+        })(i * 70);
+      }
+    }
+
+    // Neve animada em Canvas
+    var canvas = document.getElementById('snowCanvas');
+    var ctx = canvas.getContext('2d');
+    var snowRunning = true;
+    var flakes = [];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    function initFlakes() {
+      flakes = [];
+      var total = Math.min(75, Math.floor(window.innerWidth / 14) + 25);
+      for (var i = 0; i < total; i++) {
+        flakes.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1.2 + Math.random() * 2.6,
+          d: 0.4 + Math.random() * 1.1,
+          drift: (Math.random() - 0.5) * 0.6
+        });
+      }
+    }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!snowRunning) return;
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.85)';
+      ctx.beginPath();
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+      }
+      ctx.fill();
+      for (var j = 0; j < flakes.length; j++) {
+        var p = flakes[j];
+        p.y += p.d;
+        p.x += p.drift;
+        if (p.y > canvas.height + 6) { p.y = -6; p.x = Math.random() * canvas.width; }
+        if (p.x > canvas.width + 6) p.x = -6;
+        if (p.x < -6) p.x = canvas.width + 6;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener('resize', function () { resizeCanvas(); initFlakes(); });
+    resizeCanvas();
+    initFlakes();
+    drawSnow();
+
+    document.getElementById('snowToggle').addEventListener('click', function () {
+      snowRunning = !snowRunning;
+      this.textContent = snowRunning ? '❄️ Pausar neve' : '❄️ Ativar neve';
+      if (snowRunning) drawSnow();
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
+</html>
