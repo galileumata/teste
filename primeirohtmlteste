@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página de Teste</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        h1 {
+            color: #333333;
+            margin-bottom: 0.5rem;
+        }
+        p {
+            color: #666666;
+            margin-bottom: 1.5rem;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #contador {
+            font-weight: bold;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Olá, Mundo!</h1>
+        <p>Este é um arquivo HTML de teste funcionando perfeitamente.</p>
+        <button onclick="contarCliques()">Clique aqui</button>
+        <p style="margin-top: 1.5rem; margin-bottom: 0;">Cliques: <span id="contador">0</span></p>
+    </div>
+
+    <script>
+        let cliques = 0;
+        function contarCliques() {
+            cliques++;
+            document.getElementById('contador').textContent = cliques;
+        }
+    </script>
+
+</body>
+</html>
